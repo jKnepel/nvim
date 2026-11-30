@@ -28,9 +28,7 @@ return {
             local word = vim.fn.expand("<cword>")
             builtin.grep_string({ search = word })
         end, { desc = "Telescope: grep word under cursor" })
-        vim.keymap.set("n", "<leader>ps", function()
-            builtin.grep_string({ search = vim.fn.input("Grep > ") })
-        end, { desc = "Telescope: grep for input" })
+        vim.keymap.set("n", "<C-s>", builtin.live_grep, { desc = "Telescope: live grep project" })
         vim.keymap.set("n", "<leader>vh", builtin.help_tags, { desc = "Telescope: help tags" })
     end,
 }
