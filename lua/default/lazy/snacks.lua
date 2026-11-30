@@ -22,10 +22,69 @@ local function open_explorer()
     })
 end
 
+-- git reports a directory as ignored only when a rule matches the directory itself
+-- (`build/`); one that merely holds nothing but ignored entries (`*.log`, `cache/*`)
+-- would stay in the normal color, so mark those ignored too after each git update
+local function mark_fully_ignored_dirs()
+    local git = require("snacks.explorer.git")
+    local Tree = require("snacks.explorer.tree")
+    local update = git._update
+    local marked_before = {} ---@type table<string, table<string, true>> per cwd
+
+    git._update = function(cwd, results)
+        local changed = update(cwd, results)
+        local top = Tree:find(cwd)
+
+        -- every directory above an ignored entry, up to (not including) the cwd
+        local ignored, candidates = {}, {}
+        Tree:walk(top, function(node)
+            if node.ignored then
+                ignored[node.path] = true
+                local dir = node.parent
+                while dir and dir ~= top and not candidates[dir.path] do
+                    candidates[dir.path] = dir
+                    dir = dir.parent
+                end
+            end
+        end, { all = true })
+
+        -- deepest first, so a directory holding only fully ignored subdirectories counts too
+        local paths = vim.tbl_keys(candidates)
+        table.sort(paths, function(a, b)
+            return #a > #b
+        end)
+        local marked = {}
+        for _, path in ipairs(paths) do
+            local any, all_ignored = false, true
+            for name in vim.fs.dir(path) do
+                any = true
+                if not ignored[path .. "/" .. name] then
+                    all_ignored = false
+                    break
+                end
+            end
+            if any and all_ignored then
+                candidates[path].ignored = true
+                ignored[path] = true
+                marked[path] = true
+            end
+        end
+
+        -- snacks only redraws when its own update changed something
+        local before = marked_before[cwd] or {}
+        marked_before[cwd] = marked
+        return changed or not vim.deep_equal(before, marked)
+    end
+end
+
 return {
     "folke/snacks.nvim",
     priority = 1000,
     lazy = false,
+    config = function(_, opts)
+        require("snacks").setup(opts)
+        mark_fully_ignored_dirs()
+    end,
     opts = {
         -- opening a directory (`nvim .`, `:e some/dir`) shows the explorer instead of netrw
         explorer = { replace_netrw = true },
