@@ -30,5 +30,9 @@ return {
         end, { desc = "Telescope: grep word under cursor" })
         vim.keymap.set("n", "<C-s>", builtin.live_grep, { desc = "Telescope: live grep project" })
         vim.keymap.set("n", "<leader>vh", builtin.help_tags, { desc = "Telescope: help tags" })
+
+        local cheatsheet = require("default.cheatsheet")
+        vim.api.nvim_create_user_command("Cheatsheet", cheatsheet.open, { desc = "List keymaps and commands" })
+        vim.keymap.set("n", "<leader>?", cheatsheet.open, { desc = "Cheatsheet: keymaps and commands" })
     end,
 }
