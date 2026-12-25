@@ -1,0 +1,27 @@
+# Shared lazygit config, used on every device.
+# LG_CONFIG_FILE loads this file together with one OS-specific file (unix.yml or windows.yml),
+# which defines git.allBranchesLogCmds (the views shown in the Status panel).
+git:
+  diffRenderers:
+    - colorArg: always
+      command: delta --dark --paging=never --side-by-side --line-numbers
+keybinding:
+  universal:
+    # arrow keys cycle tabs within a panel (instead of [ and ])
+    prevTab: <left>
+    nextTab: <right>
+    # unbind arrows from panel switching; <tab>/<backtab> (and h/l) still cycle panels
+    prevBlock: <disabled>
+    nextBlock: <disabled>
+
+customCommands:
+  # <c-g>: open serie (GitKraken-style commit graph) for the current repo
+  - key: <c-g>
+    context: global
+    description: Open commit graph (serie)
+    command: serie
+    output: terminal
+
+gui:
+  # show the all-branches log (git-graph) in the Status panel instead of the dashboard
+  statusPanelView: allBranchesLog

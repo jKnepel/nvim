@@ -29,6 +29,14 @@ return {
         "kdheepak/lazygit.nvim",
         cmd = { "LazyGit", "LazyGitCurrentFile", "LazyGitFilter", "LazyGitFilterCurrentFile" },
         dependencies = { "nvim-lua/plenary.nvim" },
+        init = function()
+            -- lazygit's config lives in this repo (lazygit/); pointing LG_CONFIG_FILE at it
+            -- makes lazygit started from nvim use it on every device without any setup.
+            -- config.yml is shared and must come first, the second file is the OS-specific part
+            local dir = vim.fn.stdpath("config") .. "/lazygit/"
+            local os_file = vim.fn.has("win32") == 1 and "windows.yml" or "unix.yml"
+            vim.env.LG_CONFIG_FILE = dir .. "config.yml," .. dir .. os_file
+        end,
         keys = {
             { "<leader>gs", "<cmd>LazyGit<cr>", desc = "Git: lazygit" },
             { "<leader>gl", "<cmd>LazyGitFilterCurrentFile<cr>", desc = "Git: lazygit log of current file" },

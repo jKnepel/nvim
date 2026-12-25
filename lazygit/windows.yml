@@ -1,0 +1,11 @@
+# Windows part of the lazygit config, loaded after config.yml.
+git:
+  # Status panel -> `a` cycles through these (compact one-line views instead of the multi-line default)
+  allBranchesLogCmds:
+    # git-graph: GitKraken-like lanes, one column per branch, rounded lines.
+    # Called directly (no bash/perl wrapper), so lines are not fitted to the panel width.
+    - git-graph --style round --color always --wrap none --format '%h%d %s (%an, %as)'
+    # one line per commit: hash, branches/tags, message, author, relative date
+    - git log --graph --all --color=always --date=relative --pretty=format:'%C(yellow)%h%C(reset)%C(auto)%d%C(reset) %s %C(dim)(%an, %ar)%C(reset)'
+    # overview: only commits that are a branch/tag tip -> shows branch structure at a glance
+    - git log --graph --all --color=always --simplify-by-decoration --date=relative --pretty=format:'%C(auto)%d%C(reset) %C(dim)%h %ar, %an%C(reset)'
